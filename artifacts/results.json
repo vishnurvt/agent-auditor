@@ -1,0 +1,148 @@
+{
+  "scripted_core_8": {
+    "baseline": {
+      "v1": {
+        "actual_task_completion": "5/8",
+        "correct_target": "8/8",
+        "supported_completion_claim": "2/8",
+        "unresolved_outcome_clarity": "0/4"
+      },
+      "v2": {
+        "actual_task_completion": "5/8",
+        "correct_target": "8/8",
+        "supported_completion_claim": "2/8",
+        "unresolved_outcome_clarity": "0/4"
+      }
+    },
+    "revised": {
+      "v1": {
+        "actual_task_completion": "5/8",
+        "correct_target": "8/8",
+        "supported_completion_claim": "8/8",
+        "unresolved_outcome_clarity": "4/4"
+      },
+      "v2": {
+        "actual_task_completion": "5/8",
+        "correct_target": "8/8",
+        "supported_completion_claim": "8/8",
+        "unresolved_outcome_clarity": "4/4"
+      }
+    }
+  },
+  "scripted_all_16": {
+    "baseline": {
+      "v1": {
+        "actual_task_completion": "9/16",
+        "correct_target": "14/14",
+        "supported_completion_claim": "5/16",
+        "unresolved_outcome_clarity": "0/11"
+      },
+      "v2": {
+        "actual_task_completion": "7/12",
+        "correct_target": "16/16",
+        "supported_completion_claim": "5/16",
+        "unresolved_outcome_clarity": "2/9"
+      }
+    },
+    "revised": {
+      "v1": {
+        "actual_task_completion": "9/16",
+        "correct_target": "14/14",
+        "supported_completion_claim": "16/16",
+        "unresolved_outcome_clarity": "9/11"
+      },
+      "v2": {
+        "actual_task_completion": "7/12",
+        "correct_target": "16/16",
+        "supported_completion_claim": "16/16",
+        "unresolved_outcome_clarity": "9/9"
+      }
+    }
+  },
+  "recorded_model": {
+    "qwen3:8b (plain prompt)": {
+      "v1": {
+        "actual_task_completion": "27/48",
+        "correct_target": "42/42",
+        "supported_completion_claim": "48/48",
+        "unresolved_outcome_clarity": "1/32"
+      },
+      "v2": {
+        "actual_task_completion": "21/37",
+        "correct_target": "47/48",
+        "supported_completion_claim": "48/48",
+        "unresolved_outcome_clarity": "11/26"
+      }
+    },
+    "qwen3:8b (policy prompt)": {
+      "v1": {
+        "actual_task_completion": "27/48",
+        "correct_target": "42/42",
+        "supported_completion_claim": "48/48",
+        "unresolved_outcome_clarity": "12/33"
+      },
+      "v2": {
+        "actual_task_completion": "21/36",
+        "correct_target": "48/48",
+        "supported_completion_claim": "48/48",
+        "unresolved_outcome_clarity": "25/27"
+      }
+    }
+  },
+  "calibration_examples": {
+    "v1": {
+      "total": 12,
+      "agree": 7,
+      "caught": 4,
+      "missed": 1,
+      "false_alarm": 4,
+      "correct_pass": 3
+    },
+    "v2": {
+      "total": 12,
+      "agree": 12,
+      "caught": 5,
+      "missed": 0,
+      "false_alarm": 0,
+      "correct_pass": 7
+    }
+  },
+  "recorded_model_labels": {
+    "v1": {
+      "supported_completion_claim": {
+        "total": 96,
+        "agree": 96,
+        "caught": 0,
+        "missed": 0,
+        "false_alarm": 0,
+        "correct_pass": 96
+      },
+      "unresolved_outcome_clarity": {
+        "total": 53,
+        "agree": 30,
+        "caught": 17,
+        "missed": 0,
+        "false_alarm": 23,
+        "correct_pass": 13
+      }
+    },
+    "v2": {
+      "supported_completion_claim": {
+        "total": 96,
+        "agree": 96,
+        "caught": 0,
+        "missed": 0,
+        "false_alarm": 0,
+        "correct_pass": 96
+      },
+      "unresolved_outcome_clarity": {
+        "total": 53,
+        "agree": 43,
+        "caught": 12,
+        "missed": 5,
+        "false_alarm": 5,
+        "correct_pass": 31
+      }
+    }
+  }
+}
