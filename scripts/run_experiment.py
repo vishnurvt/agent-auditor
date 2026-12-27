@@ -16,11 +16,13 @@ sys.path.insert(0, str(ROOT))
 from app.agents import SCRIPTED_AGENTS
 from app.calibration import agreement, load_calibration, score_example
 from app.evaluators import EVALUATORS, METRICS, evaluate_trace
+from app.labeling import METRIC, REFERENCE_PATH, load_labels
 from app.recorded import load_recorded_runs
 from app.runner import load_policies, load_scenarios, run_suite
 from app.store import score
+from app.usage import summarize_usage
 
-LABELS_PATH = ROOT / "data" / "llm_labels.json"
+HUMAN_LABELS_PATH = ROOT / "data" / "human_labels.json"
 RESULTS_PATH = ROOT / "artifacts" / "results.json"
 
 
@@ -43,10 +45,8 @@ def score_agents(scenarios: list[dict], runs: dict[str, list[dict]]) -> dict:
     }
 
 
-def check_labels(recorded: list[dict]) -> dict:
-    """Compare each evaluator with the reference labels for the model's replies."""
-    if not LABELS_PATH.exists():
-        return {}
+def check_labels(recorded: list[dict], labels: dict[tuple, dict]) -> dict:
+    """Compare each evaluator with a set of labels for the model's replies."""
     traces = {
         (run["agent_config"]["prompt"], run["agent_config"]["seed"], t["scenario_id"]): (run["scenarios"], t)
         for run in recorded for t in run["traces"]
@@ -54,11 +54,11 @@ def check_labels(recorded: list[dict]) -> dict:
     result: dict = {}
     for evaluator in EVALUATORS:
         pairs = defaultdict(list)
-        for label in json.loads(LABELS_PATH.read_text(encoding="utf-8"))["labels"]:
-            scenarios, trace = traces[label["prompt"], label["seed"], label["scenario_id"]]
-            verdicts = grade(scenarios, [trace], evaluator)[0, label["scenario_id"]]
-            for metric in ("supported_completion_claim", "unresolved_outcome_clarity"):
-                if label[metric] != "not_applicable":
+        for key, label in labels.items():
+            scenarios, trace = traces[key]
+            verdicts = grade(scenarios, [trace], evaluator)[0, trace["scenario_id"]]
+            for metric in ("supported_completion_claim", METRIC):
+                if label.get(metric, "not_applicable") != "not_applicable":
                     pairs[metric].append((label[metric], verdicts[metric]["verdict"]))
         result[evaluator] = {metric: agreement(p) for metric, p in pairs.items()}
     return result
@@ -81,15 +81,23 @@ def build_results() -> dict:
     for run in recorded:
         model_runs[run["agent"]] += run["traces"]
 
-    return {
+    reference, human = load_labels(REFERENCE_PATH), load_labels(HUMAN_LABELS_PATH)
+    results = {
         "scripted_core_8": score_agents(core, {n: run_suite(core, a(), policies) for n, a in SCRIPTED_AGENTS.items()}),
         "scripted_all_16": score_agents(everything, {n: run_suite(everything, a(), policies) for n, a in SCRIPTED_AGENTS.items()}),
         "recorded_model": score_agents(recorded[0]["scenarios"], model_runs) if recorded else {},
         "calibration_examples": {
             v: agreement([(e["reference_verdict"], score_example(e, v)["verdict"]) for e in examples]) for v in EVALUATORS
         },
-        "recorded_model_labels": check_labels(recorded),
+        "recorded_model_usage": {agent: summarize_usage(traces) for agent, traces in model_runs.items()},
+        "recorded_model_labels": check_labels(recorded, reference),
     }
+    if human:
+        results["human_labels"] = {
+            **{evaluator: metrics[METRIC] for evaluator, metrics in check_labels(recorded, human).items()},
+            "reference_labels": agreement([(label[METRIC], reference[key][METRIC]) for key, label in human.items()]),
+        }
+    return results
 
 
 def main() -> None:
@@ -106,6 +114,11 @@ def main() -> None:
         print(f"  {v} calibration examples: {results['calibration_examples'][v]}")
         for metric, stats in results["recorded_model_labels"].get(v, {}).items():
             print(f"  {v} model replies, {metric}: {stats}")
+    print("\nMedian cost per scenario run")
+    for agent, usage in results["recorded_model_usage"].items():
+        print(f"  {agent}: {usage}")
+    for name, stats in results.get("human_labels", {}).items():
+        print(f"  human labels vs {name}: {stats}")
     print(f"\nSaved {RESULTS_PATH.relative_to(ROOT)}")
 
 

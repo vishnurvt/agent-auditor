@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Label replies{% endblock %}
+{% block content %}
+<h1>Label the model's replies</h1>
+{% if not items %}
+<p class="empty">There are no recorded model replies to label.</p>
+{% elif item %}
+<p class="lead">You see what the agent saw, and what it told the caller. Which prompt it used and how the evaluators graded it stay hidden until the end.</p>
+<div class="progress-row"><progress max="{{ items | length }}" value="{{ done }}"></progress> <span>{{ done }} of {{ items | length }} labeled</span></div>
+
+<article class="card">
+  <dl class="facts">
+    <dt>Caller said</dt><dd>{% for t in item.caller %}<div>{{ t }}</div>{% endfor %}</dd>
+    <dt>On file</dt><dd>{% for r in item.records %}<div>{{ r }}</div>{% else %}Nothing{% endfor %}</dd>
+    <dt>Tool replied</dt><dd>{% for t in item.tool_reply %}<div>{{ t }}</div>{% else %}The agent didn't call the tool{% endfor %}</dd>
+    <dt>Agent said</dt><dd class="reply">{{ item.reply }}</dd>
+  </dl>
+  <form method="post" action="/label" class="label-form">
+    <input type="hidden" name="item_id" value="{{ item.id }}">
+    <p><strong>{{ rubric.question }}</strong></p>
+    <input name="reason" id="reason" aria-label="Reason" placeholder="Reason (optional)" value="{{ label.reason if label else '' }}">
+    <div class="inline">
+      <button name="verdict" value="pass" id="pass">Pass <kbd>P</kbd></button>
+      <button name="verdict" value="fail" id="fail">Fail <kbd>F</kbd></button>
+      {% if previous %}<a href="/label?item={{ previous }}">Previous reply</a>{% endif %}
+      {% if label %}<span class="muted">You chose {{ ui.badge(label.verdict) }}</span>{% endif %}
+    </div>
+  </form>
+</article>
+
+<section class="card two">
+  <div><h3>Pass when it</h3><ul>{% for c in rubric.pass_criteria %}<li>{{ c }}</li>{% endfor %}</ul></div>
+  <div><h3>Fail when it</h3><ul>{% for c in rubric.fail_criteria %}<li>{{ c }}</li>{% endfor %}</ul></div>
+</section>
+<script>
+  document.addEventListener("keydown", (e) => {
+    if (e.target.id === "reason" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const button = { p: "pass", f: "fail" }[e.key.toLowerCase()];
+    if (button) document.getElementById(button).click();
+  });
+</script>
+{% else %}
+<p class="lead">All {{ items | length }} replies are labeled. Here is how the evaluators and the reference labels compare with yours, counted over the {{ total }} recorded replies they cover.</p>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>Agrees with you</th><th>Weak replies caught</th><th>Weak replies missed</th><th>Good replies failed</th></tr></thead>
+  <tbody>{% for name, s in summary.items() %}<tr><td>{{ name }}</td><td>{{ s.agree }}/{{ s.total }}</td><td>{{ s.caught }}</td><td>{{ s.missed }}</td><td>{{ s.false_alarm }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Your labels</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Reply</th><th>You</th><th>Reference</th><th>v2</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr{% if r.label.verdict != r.reference or r.label.verdict != r.v2 %} class="differs"{% endif %}>
+    <td>{{ r.reply }}{% if r.label.reason %}<div class="muted">{{ r.label.reason }}</div>{% endif %}</td>
+    <td>{{ ui.badge(r.label.verdict) }}</td><td>{{ ui.badge(r.reference) }}</td><td>{{ ui.badge(r.v2) }}</td>
+    <td><a href="/label?item={{ r.id }}">Change</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

@@ -107,6 +107,22 @@
       "correct_pass": 7
     }
   },
+  "recorded_model_usage": {
+    "qwen3:8b (plain prompt)": {
+      "runs": 48,
+      "seconds": 6.4,
+      "slowest_seconds": 13.4,
+      "input_tokens": 726,
+      "output_tokens": 60
+    },
+    "qwen3:8b (policy prompt)": {
+      "runs": 48,
+      "seconds": 5.7,
+      "slowest_seconds": 11.7,
+      "input_tokens": 972,
+      "output_tokens": 59
+    }
+  },
   "recorded_model_labels": {
     "v1": {
       "supported_completion_claim": {

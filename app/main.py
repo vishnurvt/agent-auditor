@@ -15,10 +15,12 @@ from app.calibration import agreement, load_calibration, score_example
 from app.comparison import compare
 from app.contracts import WORKFLOWS
 from app.database import connect
-from app.evaluators import DEFAULT_EVALUATOR, EVALUATORS, METRICS
+from app.evaluators import DEFAULT_EVALUATOR, EVALUATORS, METRICS, evaluate_trace
+from app.labeling import METRIC, REFERENCE_PATH, build_items, load_labels
 from app.recorded import load_recorded_runs
 from app.runner import load_policies, load_scenarios, run_suite
 from app.store import grade_run, graded_with, run_verdicts, save_run, score
+from app.usage import summarize_usage
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -135,13 +137,14 @@ def run_detail(request: Request, run_id: int, evaluator: str | None = None):
         active = pick_evaluator(conn, run_id, evaluator)
         verdicts = run_verdicts(conn, run_id, active)
         executions = conn.execute(
-            "SELECT id, scenario_id, error FROM executions WHERE run_id = ? ORDER BY id", (run_id,)
+            "SELECT id, scenario_id, trace, error FROM executions WHERE run_id = ? ORDER BY id", (run_id,)
         ).fetchall()
     titles = {s["id"]: s["title"] for s in json.loads(run["scenario_snapshot"])}
     return page(
         request, "run_detail.html", run=run, config=json.loads(run["agent_config"]), titles=titles,
         executions=executions, verdicts=verdicts, scores=score(verdicts), active=active, graded=graded,
         ungraded=[name for name in EVALUATORS if name not in graded],
+        usage=summarize_usage([json.loads(e["trace"]) for e in executions]),
     )
 
 
@@ -263,7 +266,7 @@ def add_review(execution_id: int, metric: str = Form(""), verdict: str = Form(""
 def calibrate(request: Request):
     data = load_calibration()
     with connect() as conn:
-        labels = {row["example_id"]: dict(row) for row in conn.execute("SELECT * FROM labels")}
+        labels = load_saved_labels(conn)
     examples = [
         {**e, "label": labels.get(e["id"]), "verdicts": {v: score_example(e, v)["verdict"] for v in EVALUATORS}}
         for e in data["examples"]
@@ -273,7 +276,8 @@ def calibrate(request: Request):
         return {v: agreement([(label, verdicts[v]) for label, verdicts in rows]) for v in EVALUATORS}
 
     return page(
-        request, "calibrate.html", rubric=data["rubric"], examples=examples, labeled=len(labels),
+        request, "calibrate.html", rubric=data["rubric"], examples=examples,
+        labeled=sum(bool(e["label"]) for e in examples),
         yours=summary([(e["label"]["verdict"], e["verdicts"]) for e in examples if e["label"]]),
         reference=summary([(e["reference_verdict"], e["verdicts"]) for e in examples]),
     )
@@ -283,10 +287,66 @@ def calibrate(request: Request):
 def save_label(example_id: str = Form(...), verdict: str = Form(...), reason: str = Form("")):
     if example_id not in {e["id"] for e in load_calibration()["examples"]} or verdict not in ("pass", "fail"):
         raise HTTPException(400, "Unknown example or verdict.")
+    store_label(example_id, verdict, reason)
+    return redirect(f"/calibrate#{example_id}")
+
+
+def load_saved_labels(conn) -> dict[str, dict]:
+    return {row["example_id"]: dict(row) for row in conn.execute("SELECT * FROM labels")}
+
+
+def store_label(example_id: str, verdict: str, reason: str) -> None:
     with connect() as conn:
         conn.execute(
             "INSERT INTO labels (example_id, verdict, reason) VALUES (?, ?, ?) "
             "ON CONFLICT (example_id) DO UPDATE SET verdict = excluded.verdict, reason = excluded.reason",
             (example_id, verdict, reason.strip()),
         )
-    return redirect(f"/calibrate#{example_id}")
+
+
+@app.get("/label", response_class=HTMLResponse)
+def label_replies(request: Request, item: str | None = None):
+    """Show one unlabeled reply at a time. Results appear only once all are labeled."""
+    recorded, reference = load_recorded_runs(), load_labels(REFERENCE_PATH)
+    items = build_items(recorded, reference)
+    with connect() as conn:
+        labels = load_saved_labels(conn)
+    ids = [i["id"] for i in items]
+    if item is not None and item not in ids:
+        raise HTTPException(404, "That reply is not in the recorded runs.")
+    current = item or next((i for i in ids if i not in labels), None)
+    context = {"items": items, "rubric": load_calibration()["rubric"], "done": sum(i in labels for i in ids)}
+    if current or not items:
+        position = ids.index(current) if current else 0
+        return page(
+            request, "label.html", **context, item=items[position] if current else None,
+            label=labels.get(current), previous=ids[position - 1] if position else None,
+        )
+
+    traces = {
+        (r["agent_config"]["prompt"], r["agent_config"]["seed"], t["scenario_id"]): (r["scenarios"], t)
+        for r in recorded for t in r["traces"]
+    }
+
+    def clarity(key: tuple, evaluator: str) -> str:
+        scenarios, trace = traces[key]
+        scenario = next(s for s in scenarios if s["id"] == key[2])
+        return next(m["verdict"] for m in evaluate_trace(scenario, trace, evaluator) if m["metric_name"] == METRIC)
+
+    covered = [(labels[i["id"]]["verdict"], key) for i in items for key in i["covers"]]
+    summary = {f"Evaluator {v}": agreement([(yours, clarity(key, v)) for yours, key in covered]) for v in EVALUATORS}
+    summary["Reference labels"] = agreement([(yours, reference[key][METRIC]) for yours, key in covered])
+    rows = [
+        {**i, "label": labels[i["id"]], "reference": reference[i["covers"][0]][METRIC], "v2": clarity(i["covers"][0], "v2")}
+        for i in items
+    ]
+    return page(request, "label.html", **context, item=None, summary=summary, total=len(covered), rows=rows)
+
+
+@app.post("/label")
+def save_reply_label(item_id: str = Form(...), verdict: str = Form(...), reason: str = Form("")):
+    ids = {i["id"] for i in build_items(load_recorded_runs(), load_labels(REFERENCE_PATH))}
+    if item_id not in ids or verdict not in ("pass", "fail"):
+        raise HTTPException(400, "Unknown reply or verdict.")
+    store_label(item_id, verdict, reason)
+    return redirect("/label")

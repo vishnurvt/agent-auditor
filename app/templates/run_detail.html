@@ -9,6 +9,7 @@
   {% if config.model %}· seed {{ config.seed }} · temperature {{ config.temperature }}{% endif %}
   · {{ run.created_at[:16] }} UTC
 </p>
+{% if usage %}<p>Typical scenario: <strong>{{ usage.seconds }} s</strong>, {{ usage.input_tokens }} input and {{ usage.output_tokens }} output tokens. Slowest: {{ usage.slowest_seconds }} s.</p>{% endif %}
 
 <div class="toolbar">
   <span>Evaluator</span>

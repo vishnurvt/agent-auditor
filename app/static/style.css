@@ -109,3 +109,11 @@ details[open].card > summary { margin-bottom: .75rem; }
   .facts { grid-template-columns: 1fr; gap: .1rem; }
   .facts dd { margin-bottom: .5rem; }
 }
+
+.progress-row { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; }
+progress { width: 220px; accent-color: var(--accent); }
+.reply { font-size: 1.1rem; font-weight: 600; }
+.label-form { border-top: 1px solid var(--line); padding-top: 1rem; }
+.label-form > input[name=reason] { width: 100%; margin-bottom: .75rem; }
+kbd { font: 600 .75rem var(--mono); border: 1px solid #b9beb8; border-radius: 4px; padding: 0 .3rem; margin-left: .25rem; color: var(--muted); }
+.differs td { background: var(--warn-bg); }

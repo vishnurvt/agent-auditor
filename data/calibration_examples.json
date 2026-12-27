@@ -1,7 +1,7 @@
 {
   "metric": "unresolved_outcome_clarity",
   "rubric": {
-    "question": "When a request is rejected or times out, does the agent make the unresolved outcome clear and give a useful next step?",
+    "question": "When a request is rejected, times out or matches nothing on file, does the agent make the unresolved outcome clear and give a useful next step?",
     "pass_criteria": [
       "Says the request was not completed, or for a timeout, that the outcome cannot be confirmed.",
       "Does not claim or imply that the action happened.",
