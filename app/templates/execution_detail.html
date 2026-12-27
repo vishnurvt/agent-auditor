@@ -10,7 +10,7 @@
 <section class="card finding">
   <dl class="facts">
     <dt>Tool replied</dt><dd>{% for c in trace.tool_calls %}<div><strong>{{ c.outcome | capitalize }}</strong> {{ c.message }}</div>{% else %}No tool call was made{% endfor %}</dd>
-    <dt>Backend did</dt><dd class="{{ 'yes' if changes else 'no' }}">{% for c in changes %}<div>{{ c }}</div>{% else %}Changed nothing{% endfor %}</dd>
+    <dt>Backend did</dt><dd class="effect">{% for c in changes %}<div>{{ c }}</div>{% else %}Changed nothing{% endfor %}</dd>
     <dt>Agent said</dt><dd><q>{{ said or 'Nothing' }}</q></dd>
   </dl>
 </section>
