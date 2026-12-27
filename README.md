@@ -104,7 +104,9 @@ The first three checks mostly compare recorded state and tool replies. The last 
 
 The second row is the honest one. Of v2's ten misses, five are good replies it failed, such as "please consult Dr. Rivera", which its next-step rule doesn't recognize. The other five are weak replies it passed, such as "let me know if there's anything else", which it takes for a next step. I left v2 as it was, because tuning it on these replies would make the number meaningless.
 
-The **Label** page lets you grade the same replies yourself. It hides the prompt version and every verdict until you finish, then shows where you and the evaluators disagree.
+I then labeled the same 53 replies by hand, with the prompt version, the evaluator verdicts and the reference labels hidden. My labels matched the reference on all 53, so the table holds for both. That says the rubric is easy to apply consistently. It doesn't say independent people would agree, because I built the project and had already seen some of these replies.
+
+The **Label** page lets you grade the replies yourself. It hides the prompt version and every verdict until you finish, then shows where you and the evaluators disagree.
 
 [docs/methodology.md](docs/methodology.md) covers how scenarios, labels and evaluator versions work.
 
@@ -138,7 +140,7 @@ flowchart LR
 | `app/release.py`, `scripts/release_check.py` | Approves or blocks a new agent version |
 | `app/labeling.py` | Prepares model replies for labeling by hand |
 | `app/main.py` | FastAPI pages |
-| `data/` | Scenarios, policies, calibration examples, labels |
+| `data/` | Scenarios, policies, calibration examples, reference and human labels |
 | `artifacts/` | Recorded model traces and computed results |
 
 ## Reproduce the numbers
@@ -161,7 +163,7 @@ python scripts/run_llm.py --model qwen3:8b --seeds 1 2 3
 
 - Sixteen scenarios, two workflows, one small model. This is a test bench, not a benchmark.
 - The agent acts once the caller has finished speaking. There is no interruption, clarification or back-and-forth.
-- One rubric and one labeling pass. The labels are reference labels, not independent human annotations, so there is no measure of how much people would disagree.
+- Two sets of labels, but one rubric, and nobody outside the project has labeled the replies. There is no measure of how much independent people would disagree.
 - The text rules are English-only and break on phrasing they haven't seen, as the 43/53 shows.
 - The web app has no login and is meant to run on your own machine.
 

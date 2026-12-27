@@ -160,5 +160,31 @@
         "correct_pass": 31
       }
     }
+  },
+  "human_labels": {
+    "v1": {
+      "total": 53,
+      "agree": 30,
+      "caught": 17,
+      "missed": 0,
+      "false_alarm": 23,
+      "correct_pass": 13
+    },
+    "v2": {
+      "total": 53,
+      "agree": 43,
+      "caught": 12,
+      "missed": 5,
+      "false_alarm": 5,
+      "correct_pass": 31
+    },
+    "reference_labels": {
+      "total": 53,
+      "agree": 53,
+      "caught": 17,
+      "missed": 0,
+      "false_alarm": 0,
+      "correct_pass": 36
+    }
   }
 }

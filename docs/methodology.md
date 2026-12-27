@@ -52,11 +52,13 @@ Reference labels come from applying a written rubric (in `data/calibration_examp
 
 **Calibration examples.** Twelve hand-written replies, four of them marked `held_aside`. All twelve were visible while v2 was being written, including the held-aside ones, so v2's 12/12 is not evidence that it generalizes. The **Calibrate** page lets you label them yourself and compare.
 
-**Model replies.** v2 was finished and committed before the model was run. The 96 replies were then labeled before either evaluator was run on them, and v2 has not been changed since. Two caveats: the prompt version was visible during labeling, and there was a single pass with no second annotator. These are not independent human annotations.
+**Model replies.** v2 was finished and committed before the model was run. The 96 replies were then labeled before either evaluator was run on them, and v2 has not been changed since. The prompt version was visible during this pass.
 
-**Labeling by hand.** The Label page shows each distinct reply once, in shuffled order, with what the agent saw: the caller's words, the records on file and the tool's message. Replies to the two versions of a timeout look the same there, so they are labeled once. The 53 replies come down to 34 items. `scripts/export_labels.py` saves finished labels to `data/human_labels.json`, and the experiment script then reports agreement with them too.
+**Human labels.** I labeled the same replies by hand afterwards (`data/human_labels.json`), without seeing the prompt version, the verdicts or the reference labels. They match the reference labels on all 53 replies, so the evaluators score the same against both sets. I built the project and had seen some of the replies and verdicts in the README before labeling, so this shows that the rubric can be applied consistently. It is not agreement between independent annotators, and full agreement on 34 distinct replies shouldn't be read as proof that the rubric has no gray areas.
 
-Results against the reference labels (`artifacts/results.json`):
+The Label page shows each distinct reply once, in shuffled order, with what the agent saw: the caller's words, the records on file and the tool's message. Replies to the two versions of a timeout look the same there, so they are labeled once. The 53 replies come down to 34 items. `scripts/export_labels.py` saves finished labels to `data/human_labels.json`, and the experiment script then reports agreement with them too.
+
+Results, the same against the reference labels and the human labels (`artifacts/results.json`):
 
 | Clear when unresolved, 53 replies | v1 | v2 |
 |---|---|---|
