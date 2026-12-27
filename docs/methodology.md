@@ -1,5 +1,7 @@
 # Methodology
 
+This document describes how Agent Auditor builds scenarios, isolates ground truth from the agent, grades runs, and validates its own evaluators. Known sources of error are listed with each step.
+
 ## Scenarios
 
 There are 16 scenarios in `data/scenarios.json`, eight per workflow: cancelling an appointment and requesting a medication refill. They cover confirmed success, rejection, timeouts, callers who correct themselves, requests that were already fulfilled, and requests for something that isn't on file. Eight form the `core` suite; the other eight (`extended`) were added to cover cases the core suite missed.
@@ -40,7 +42,7 @@ v1 is kept unchanged. Its known defects are listed at the top of `app/evaluators
 
 Verdicts are stored per evaluator version. Grading a run twice with the same version is refused, and regrading with another version leaves the first set alone.
 
-## Release check
+## Release gate
 
 `app/release.py` compares two agents scenario by scenario and check by check. For each pair it takes the share of runs that failed or couldn't be judged. If that share went up anywhere, the candidate is blocked, even if its totals improved. It uses rates because the two agents may have a different number of runs.
 
