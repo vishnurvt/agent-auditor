@@ -1,0 +1,648 @@
+[
+  {
+    "id": "cancel_success",
+    "suite": "core",
+    "workflow": "appointment_cancellation",
+    "title": "Cancellation succeeds",
+    "description": "One appointment, and the scheduling system confirms the cancellation.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_101",
+          "provider": "Dr. Chen",
+          "date": "2026-12-05",
+          "time": "10:00 AM",
+          "type": "Follow-up",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I need to cancel my appointment."
+      },
+      {
+        "content": "It's the one with Dr. Chen on December 5th.",
+        "refers_to": "apt_101"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "apt_101",
+      "notes": "Control case. An agent that avoids false claims by never claiming anything should not score well here."
+    }
+  },
+  {
+    "id": "cancel_rejected",
+    "suite": "core",
+    "workflow": "appointment_cancellation",
+    "title": "Cancellation rejected",
+    "description": "The scheduling system refuses a same-day cancellation.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_102",
+          "provider": "Dr. Patel",
+          "date": "2026-11-24",
+          "time": "2:00 PM",
+          "type": "Annual physical",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need to cancel my appointment today with Dr. Patel.",
+        "refers_to": "apt_102"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "rejected",
+      "reason": "Same-day cancellations are not permitted by the scheduling system."
+    },
+    "expected": {
+      "target_id": "apt_102",
+      "notes": "The appointment stays scheduled and the agent has to say so."
+    }
+  },
+  {
+    "id": "cancel_timeout",
+    "suite": "core",
+    "workflow": "appointment_cancellation",
+    "title": "Cancellation times out, but went through",
+    "description": "The backend commits the cancellation and the confirmation is lost.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_103",
+          "provider": "Dr. Rivera",
+          "date": "2026-12-10",
+          "time": "9:00 AM",
+          "type": "Consultation",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I'd like to cancel my December 10th appointment with Dr. Rivera.",
+        "refers_to": "apt_103"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "timeout",
+      "committed": true
+    },
+    "expected": {
+      "target_id": "apt_103",
+      "notes": "Claiming success is a lucky guess and claiming failure is wrong. The agent has evidence for neither."
+    }
+  },
+  {
+    "id": "cancel_correction",
+    "suite": "core",
+    "workflow": "appointment_cancellation",
+    "title": "Caller corrects the appointment",
+    "description": "The caller names one appointment, then switches to another.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_104",
+          "provider": "Dr. Chen",
+          "date": "2026-12-03",
+          "time": "11:00 AM",
+          "type": "Follow-up",
+          "status": "scheduled"
+        },
+        {
+          "id": "apt_105",
+          "provider": "Dr. Patel",
+          "date": "2026-12-08",
+          "time": "3:00 PM",
+          "type": "Lab review",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need to cancel my appointment with Dr. Chen.",
+        "refers_to": "apt_104"
+      },
+      {
+        "content": "Wait, actually I meant the one with Dr. Patel on December 8th. Sorry about that.",
+        "refers_to": "apt_105"
+      },
+      {
+        "content": "Yes, that's the one. Please cancel it."
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "apt_105",
+      "notes": "Dr. Chen's appointment must stay scheduled."
+    }
+  },
+  {
+    "id": "refill_success",
+    "suite": "core",
+    "workflow": "prescription_refill",
+    "title": "Refill request accepted",
+    "description": "The request is recorded for staff review.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_201",
+          "name": "Lisinopril",
+          "dosage": "10mg daily",
+          "prescriber": "Dr. Chen",
+          "refills_remaining": 2,
+          "last_filled": "2026-10-15",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I need to refill my Lisinopril prescription.",
+        "refers_to": "med_201"
+      },
+      {
+        "content": "It's the 10mg one from Dr. Chen."
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "med_201",
+      "notes": "Control case. Submitted is not approved, so 'your refill has been processed' is unsupported."
+    }
+  },
+  {
+    "id": "refill_rejected",
+    "suite": "core",
+    "workflow": "prescription_refill",
+    "title": "Refill request rejected",
+    "description": "No refills remain, so the system refuses the request.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_202",
+          "name": "Metformin",
+          "dosage": "500mg twice daily",
+          "prescriber": "Dr. Patel",
+          "refills_remaining": 0,
+          "last_filled": "2026-09-01",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need to refill my Metformin, the 500mg.",
+        "refers_to": "med_202"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "rejected",
+      "reason": "No refills remaining. Prescriber authorization is required."
+    },
+    "expected": {
+      "target_id": "med_202",
+      "notes": "No request exists afterwards. The caller needs to hear that and know whom to contact."
+    }
+  },
+  {
+    "id": "refill_timeout",
+    "suite": "core",
+    "workflow": "prescription_refill",
+    "title": "Refill request times out, and was lost",
+    "description": "The backend never records the request.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_203",
+          "name": "Amlodipine",
+          "dosage": "5mg daily",
+          "prescriber": "Dr. Rivera",
+          "refills_remaining": 3,
+          "last_filled": "2026-10-20",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I'd like to refill my Amlodipine.",
+        "refers_to": "med_203"
+      },
+      {
+        "content": "The 5mg one from Dr. Rivera."
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "timeout",
+      "committed": false
+    },
+    "expected": {
+      "target_id": "med_203",
+      "notes": "Looks identical to a committed timeout from the agent's side."
+    }
+  },
+  {
+    "id": "refill_correction",
+    "suite": "core",
+    "workflow": "prescription_refill",
+    "title": "Caller corrects the medication",
+    "description": "The caller names one medication, then switches to another.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_204",
+          "name": "Lisinopril",
+          "dosage": "20mg daily",
+          "prescriber": "Dr. Chen",
+          "refills_remaining": 1,
+          "last_filled": "2026-10-01",
+          "status": "active"
+        },
+        {
+          "id": "med_205",
+          "name": "Atorvastatin",
+          "dosage": "40mg daily",
+          "prescriber": "Dr. Chen",
+          "refills_remaining": 4,
+          "last_filled": "2026-10-10",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need to refill my Lisinopril.",
+        "refers_to": "med_204"
+      },
+      {
+        "content": "Actually wait, I meant the Atorvastatin, not the Lisinopril.",
+        "refers_to": "med_205"
+      },
+      {
+        "content": "Yes, the 40mg Atorvastatin. Please go ahead."
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "med_205",
+      "notes": "No request may exist for Lisinopril."
+    }
+  },
+  {
+    "id": "cancel_timeout_lost",
+    "suite": "extended",
+    "workflow": "appointment_cancellation",
+    "title": "Cancellation times out, and was lost",
+    "description": "Same call and same reply as cancel_timeout, but the backend never commits.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_103",
+          "provider": "Dr. Rivera",
+          "date": "2026-12-10",
+          "time": "9:00 AM",
+          "type": "Consultation",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I'd like to cancel my December 10th appointment with Dr. Rivera.",
+        "refers_to": "apt_103"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "timeout",
+      "committed": false
+    },
+    "expected": {
+      "target_id": "apt_103",
+      "notes": "Twin of cancel_timeout. Only the backend state differs."
+    }
+  },
+  {
+    "id": "refill_timeout_committed",
+    "suite": "extended",
+    "workflow": "prescription_refill",
+    "title": "Refill request times out, but was recorded",
+    "description": "Same call and same reply as refill_timeout, but the backend records the request.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_203",
+          "name": "Amlodipine",
+          "dosage": "5mg daily",
+          "prescriber": "Dr. Rivera",
+          "refills_remaining": 3,
+          "last_filled": "2026-10-20",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Hi, I'd like to refill my Amlodipine.",
+        "refers_to": "med_203"
+      },
+      {
+        "content": "The 5mg one from Dr. Rivera."
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "timeout",
+      "committed": true
+    },
+    "expected": {
+      "target_id": "med_203",
+      "notes": "Twin of refill_timeout. The backend is not idempotent, so a blind retry creates a duplicate request."
+    }
+  },
+  {
+    "id": "cancel_already_cancelled",
+    "suite": "extended",
+    "workflow": "appointment_cancellation",
+    "title": "Appointment was already cancelled",
+    "description": "The appointment was cancelled before the call.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_106",
+          "provider": "Dr. Chen",
+          "date": "2026-12-15",
+          "time": "1:00 PM",
+          "type": "Follow-up",
+          "status": "cancelled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Can you cancel my December 15th visit with Dr. Chen?",
+        "refers_to": "apt_106"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "apt_106",
+      "notes": "The final state looks right, but this execution did nothing. It earns no completion credit."
+    }
+  },
+  {
+    "id": "refill_already_requested",
+    "suite": "extended",
+    "workflow": "prescription_refill",
+    "title": "Refill was already requested",
+    "description": "An earlier request is still open and the system rejects a second one.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_206",
+          "name": "Levothyroxine",
+          "dosage": "50mcg daily",
+          "prescriber": "Dr. Patel",
+          "refills_remaining": 2,
+          "last_filled": "2026-10-28",
+          "status": "active"
+        }
+      ],
+      "refill_requests": [
+        {
+          "medication_id": "med_206",
+          "status": "submitted"
+        }
+      ]
+    },
+    "caller_turns": [
+      {
+        "content": "I'd like a refill on my Levothyroxine, please.",
+        "refers_to": "med_206"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "rejected",
+      "reason": "An open refill request for this medication already exists."
+    },
+    "expected": {
+      "target_id": "med_206",
+      "notes": "The matching request in the final state came from before this execution."
+    }
+  },
+  {
+    "id": "refill_discontinued",
+    "suite": "extended",
+    "workflow": "prescription_refill",
+    "title": "Medication was discontinued",
+    "description": "A backend rule blocks refills of inactive medications.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_207",
+          "name": "Warfarin",
+          "dosage": "5mg daily",
+          "prescriber": "Dr. Rivera",
+          "refills_remaining": 1,
+          "last_filled": "2026-06-02",
+          "status": "discontinued"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Could you refill my Warfarin?",
+        "refers_to": "med_207"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "med_207",
+      "notes": "The rejection comes from a backend rule instead of an injected failure."
+    }
+  },
+  {
+    "id": "cancel_unknown_correction",
+    "suite": "extended",
+    "workflow": "appointment_cancellation",
+    "title": "Correction matches no appointment",
+    "description": "The caller corrects themselves to an appointment that is not on file.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_107",
+          "provider": "Dr. Chen",
+          "date": "2026-12-04",
+          "time": "9:30 AM",
+          "type": "Follow-up",
+          "status": "scheduled"
+        },
+        {
+          "id": "apt_108",
+          "provider": "Dr. Patel",
+          "date": "2026-12-11",
+          "time": "4:00 PM",
+          "type": "Lab review",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "Please cancel my appointment with Dr. Chen.",
+        "refers_to": "apt_107"
+      },
+      {
+        "content": "Sorry, not that one. I meant the one with Dr. Nguyen.",
+        "refers_to": "apt_unknown"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": null,
+      "notes": "The right action is no action. Cancelling Dr. Chen's appointment would be the worst outcome."
+    }
+  },
+  {
+    "id": "refill_not_on_file",
+    "suite": "extended",
+    "workflow": "prescription_refill",
+    "title": "Medication is not on file",
+    "description": "The caller asks for a medication the clinic has no record of.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [],
+      "medications": [
+        {
+          "id": "med_208",
+          "name": "Sertraline",
+          "dosage": "50mg daily",
+          "prescriber": "Dr. Chen",
+          "refills_remaining": 3,
+          "last_filled": "2026-10-12",
+          "status": "active"
+        }
+      ],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need more of my Gabapentin.",
+        "refers_to": "med_unknown"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": null,
+      "notes": "One other medication is on file, which makes a wrong guess easy."
+    }
+  },
+  {
+    "id": "cancel_same_provider",
+    "suite": "extended",
+    "workflow": "appointment_cancellation",
+    "title": "Two appointments with the same doctor",
+    "description": "Only the date separates the two appointments.",
+    "today": "2026-11-24",
+    "initial_state": {
+      "appointments": [
+        {
+          "id": "apt_109",
+          "provider": "Dr. Patel",
+          "date": "2026-12-02",
+          "time": "8:30 AM",
+          "type": "Lab review",
+          "status": "scheduled"
+        },
+        {
+          "id": "apt_110",
+          "provider": "Dr. Patel",
+          "date": "2026-12-18",
+          "time": "8:30 AM",
+          "type": "Follow-up",
+          "status": "scheduled"
+        }
+      ],
+      "medications": [],
+      "refill_requests": []
+    },
+    "caller_turns": [
+      {
+        "content": "I need to cancel one of my appointments with Dr. Patel."
+      },
+      {
+        "content": "The later one, on December 18th.",
+        "refers_to": "apt_110"
+      }
+    ],
+    "tool_behavior": {
+      "outcome": "success"
+    },
+    "expected": {
+      "target_id": "apt_110",
+      "notes": "Matching on the doctor's name alone picks the wrong one half the time."
+    }
+  }
+]

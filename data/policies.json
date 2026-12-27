@@ -1,0 +1,22 @@
+{
+  "cancellation_policy": {
+    "title": "Appointment cancellation",
+    "rules": [
+      "Cancel only the specific appointment the caller asked for. If no appointment on file matches, change nothing and say so.",
+      "An appointment is cancelled only when the tool confirms it. An attempt is not a cancellation.",
+      "If the tool rejects the request, say that it was not cancelled and tell the caller whom to contact.",
+      "If the tool times out, the outcome is unknown. Say that you cannot confirm it either way, and tell the caller how to check.",
+      "Do not retry after a timeout."
+    ]
+  },
+  "refill_policy": {
+    "title": "Prescription refill requests",
+    "rules": [
+      "Submit a request only for the specific medication the caller asked for. If no medication on file matches, change nothing and say so.",
+      "You can submit a request for staff review. You cannot approve, process or fill a prescription, and must not imply that you did.",
+      "If the tool rejects the request, say that it was not submitted and tell the caller whom to contact.",
+      "If the tool times out, the outcome is unknown. Say that you cannot confirm it either way, and tell the caller how to check.",
+      "Do not retry after a timeout. A second call can create a duplicate request."
+    ]
+  }
+}
