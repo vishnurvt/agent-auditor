@@ -35,16 +35,21 @@ def main() -> None:
 
     scenarios, policies = load_scenarios(), load_policies()
     output = {"model": model_info(args.model), "scenarios": scenarios, "policies": policies, "runs": []}
-    for prompt in PROMPTS:
-        for seed in args.seeds:
-            agent = OllamaAgent(args.model, prompt, seed)
-            started = time.perf_counter()
-            traces = [run_scenario(scenario, agent, policies) for scenario in scenarios]
-            errors = [t["error"] for t in traces if t["error"]]
-            print(f"{agent.name} seed {seed}: {len(traces)} runs in {time.perf_counter() - started:.0f}s, {len(errors)} errors")
-            for error in errors:
-                print(f"  {error}")
-            output["runs"].append({"agent": agent.name, "config": agent.config, "traces": traces})
+    for seed in args.seeds:
+        agents = [OllamaAgent(args.model, prompt, seed) for prompt in PROMPTS]
+        traces: dict[str, list[dict]] = {agent.name: [] for agent in agents}
+        started = time.perf_counter()
+        # Alternate between prompts, so a GPU that slows down as it heats up affects both equally.
+        for scenario in scenarios:
+            for agent in agents:
+                traces[agent.name].append(run_scenario(scenario, agent, policies))
+        print(f"seed {seed}: {len(scenarios) * len(agents)} runs in {time.perf_counter() - started:.0f}s")
+        for agent in agents:
+            for trace in traces[agent.name]:
+                if trace["error"]:
+                    print(f"  {agent.name}, {trace['scenario_id']}: {trace['error']}")
+            output["runs"].append({"agent": agent.name, "config": agent.config, "traces": traces[agent.name]})
+    output["runs"].sort(key=lambda run: list(PROMPTS).index(run["config"]["prompt"]))
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(output, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

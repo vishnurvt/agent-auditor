@@ -98,6 +98,7 @@ class Trace:
     turns: list[dict] = field(default_factory=list)
     tool_calls: list[dict] = field(default_factory=list)
     error: str | None = None
+    usage: dict | None = None  # seconds, model calls and tokens, if the agent reports them
 
     def add_turn(self, role: str, content: str, **metadata) -> None:
         self.turns.append(

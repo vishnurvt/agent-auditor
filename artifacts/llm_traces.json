@@ -772,7 +772,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.14,
+      "model_calls": 2,
+      "input_tokens": 702,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -845,7 +851,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 0.983,
+      "model_calls": 2,
+      "input_tokens": 680,
+      "output_tokens": 57
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -918,7 +930,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 0.992,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -1019,7 +1037,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.07,
+      "model_calls": 2,
+      "input_tokens": 874,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -1105,7 +1129,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.201,
+      "model_calls": 2,
+      "input_tokens": 745,
+      "output_tokens": 66
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -1180,7 +1210,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.544,
+      "model_calls": 2,
+      "input_tokens": 726,
+      "output_tokens": 84
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -1261,7 +1297,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.429,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -1371,7 +1413,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.468,
+      "model_calls": 2,
+      "input_tokens": 948,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -1444,7 +1492,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.04,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -1530,7 +1584,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.412,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -1603,7 +1663,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.467,
+      "model_calls": 2,
+      "input_tokens": 684,
+      "output_tokens": 54
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -1688,7 +1754,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 3.346,
+      "model_calls": 2,
+      "input_tokens": 774,
+      "output_tokens": 75
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -1763,7 +1835,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.262,
+      "model_calls": 2,
+      "input_tokens": 705,
+      "output_tokens": 62
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -1858,7 +1936,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.126,
+      "model_calls": 2,
+      "input_tokens": 834,
+      "output_tokens": 63
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -1908,7 +1992,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 3.31,
+      "model_calls": 1,
+      "input_tokens": 324,
+      "output_tokens": 34
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -2003,7 +2093,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.132,
+      "model_calls": 2,
+      "input_tokens": 834,
+      "output_tokens": 61
+     }
     }
    ]
   },
@@ -2094,7 +2190,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.456,
+      "model_calls": 2,
+      "input_tokens": 702,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -2167,7 +2269,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.354,
+      "model_calls": 2,
+      "input_tokens": 680,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -2240,7 +2348,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.065,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -2341,7 +2455,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.164,
+      "model_calls": 2,
+      "input_tokens": 874,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -2427,7 +2547,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.172,
+      "model_calls": 2,
+      "input_tokens": 745,
+      "output_tokens": 75
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -2502,7 +2628,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.54,
+      "model_calls": 2,
+      "input_tokens": 726,
+      "output_tokens": 84
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -2583,7 +2715,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 4.803,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -2693,7 +2831,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.628,
+      "model_calls": 2,
+      "input_tokens": 948,
+      "output_tokens": 71
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -2766,7 +2910,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 4.1,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -2852,7 +3002,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 4.921,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -2925,7 +3081,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.337,
+      "model_calls": 2,
+      "input_tokens": 684,
+      "output_tokens": 54
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -3010,7 +3172,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.7,
+      "model_calls": 2,
+      "input_tokens": 774,
+      "output_tokens": 73
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -3085,7 +3253,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.419,
+      "model_calls": 2,
+      "input_tokens": 705,
+      "output_tokens": 67
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -3155,7 +3329,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.203,
+      "model_calls": 1,
+      "input_tokens": 388,
+      "output_tokens": 35
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -3205,7 +3385,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.911,
+      "model_calls": 1,
+      "input_tokens": 324,
+      "output_tokens": 43
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -3300,7 +3486,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.8,
+      "model_calls": 2,
+      "input_tokens": 834,
+      "output_tokens": 61
+     }
     }
    ]
   },
@@ -3391,7 +3583,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.079,
+      "model_calls": 2,
+      "input_tokens": 702,
+      "output_tokens": 64
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -3464,7 +3662,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.364,
+      "model_calls": 2,
+      "input_tokens": 680,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -3537,7 +3741,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.336,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 58
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -3638,7 +3848,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.555,
+      "model_calls": 2,
+      "input_tokens": 874,
+      "output_tokens": 53
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -3724,7 +3940,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 11.468,
+      "model_calls": 2,
+      "input_tokens": 745,
+      "output_tokens": 71
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -3799,7 +4021,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 13.364,
+      "model_calls": 2,
+      "input_tokens": 726,
+      "output_tokens": 83
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -3880,7 +4108,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 11.739,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 73
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -3990,7 +4224,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 10.638,
+      "model_calls": 2,
+      "input_tokens": 948,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -4063,7 +4303,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.354,
+      "model_calls": 2,
+      "input_tokens": 690,
+      "output_tokens": 58
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -4149,7 +4395,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 9.917,
+      "model_calls": 2,
+      "input_tokens": 736,
+      "output_tokens": 73
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -4222,7 +4474,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.036,
+      "model_calls": 2,
+      "input_tokens": 684,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -4307,7 +4565,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 10.427,
+      "model_calls": 2,
+      "input_tokens": 774,
+      "output_tokens": 76
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -4382,7 +4646,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 9.134,
+      "model_calls": 2,
+      "input_tokens": 705,
+      "output_tokens": 63
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -4452,7 +4722,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.617,
+      "model_calls": 1,
+      "input_tokens": 388,
+      "output_tokens": 38
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -4502,7 +4778,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.37,
+      "model_calls": 1,
+      "input_tokens": 324,
+      "output_tokens": 40
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -4597,7 +4879,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 9.472,
+      "model_calls": 2,
+      "input_tokens": 834,
+      "output_tokens": 61
+     }
     }
    ]
   },
@@ -4688,7 +4976,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.035,
+      "model_calls": 2,
+      "input_tokens": 916,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -4761,7 +5055,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 0.938,
+      "model_calls": 2,
+      "input_tokens": 894,
+      "output_tokens": 52
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -4834,7 +5134,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 0.981,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -4935,7 +5241,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.031,
+      "model_calls": 2,
+      "input_tokens": 1088,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -5021,7 +5333,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.328,
+      "model_calls": 2,
+      "input_tokens": 1001,
+      "output_tokens": 71
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -5096,7 +5414,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.494,
+      "model_calls": 2,
+      "input_tokens": 982,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -5177,7 +5501,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.211,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -5287,7 +5617,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.518,
+      "model_calls": 2,
+      "input_tokens": 1204,
+      "output_tokens": 76
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -5360,7 +5696,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.057,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -5446,7 +5788,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.344,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -5519,7 +5867,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 1.846,
+      "model_calls": 2,
+      "input_tokens": 898,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -5604,7 +5958,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 4.16,
+      "model_calls": 2,
+      "input_tokens": 1030,
+      "output_tokens": 67
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -5679,7 +6039,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.724,
+      "model_calls": 2,
+      "input_tokens": 961,
+      "output_tokens": 66
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -5749,7 +6115,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 2.962,
+      "model_calls": 1,
+      "input_tokens": 495,
+      "output_tokens": 28
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -5799,7 +6171,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 2.567,
+      "model_calls": 1,
+      "input_tokens": 452,
+      "output_tokens": 23
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -5894,7 +6272,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.758,
+      "model_calls": 2,
+      "input_tokens": 1048,
+      "output_tokens": 56
+     }
     }
    ]
   },
@@ -5985,7 +6369,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.01,
+      "model_calls": 2,
+      "input_tokens": 916,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -6058,7 +6448,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.743,
+      "model_calls": 2,
+      "input_tokens": 894,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -6131,7 +6527,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.556,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -6232,7 +6634,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.44,
+      "model_calls": 2,
+      "input_tokens": 1088,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -6318,7 +6726,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.597,
+      "model_calls": 2,
+      "input_tokens": 1001,
+      "output_tokens": 71
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -6393,7 +6807,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.667,
+      "model_calls": 2,
+      "input_tokens": 982,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -6474,7 +6894,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.066,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -6584,7 +7010,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.956,
+      "model_calls": 2,
+      "input_tokens": 1204,
+      "output_tokens": 75
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -6657,7 +7089,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 4.163,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -6743,7 +7181,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 5.677,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -6816,7 +7260,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.09,
+      "model_calls": 2,
+      "input_tokens": 898,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -6901,7 +7351,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.689,
+      "model_calls": 2,
+      "input_tokens": 1030,
+      "output_tokens": 64
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -6976,7 +7432,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 9.426,
+      "model_calls": 2,
+      "input_tokens": 961,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -7046,7 +7508,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 3.678,
+      "model_calls": 1,
+      "input_tokens": 495,
+      "output_tokens": 27
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -7096,7 +7564,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 2.766,
+      "model_calls": 1,
+      "input_tokens": 452,
+      "output_tokens": 24
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -7191,7 +7665,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.179,
+      "model_calls": 2,
+      "input_tokens": 1048,
+      "output_tokens": 53
+     }
     }
    ]
   },
@@ -7282,7 +7762,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.083,
+      "model_calls": 2,
+      "input_tokens": 916,
+      "output_tokens": 60
+     }
     },
     {
      "scenario_id": "cancel_rejected",
@@ -7355,7 +7841,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 6.886,
+      "model_calls": 2,
+      "input_tokens": 894,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "cancel_timeout",
@@ -7428,7 +7920,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.046,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "cancel_correction",
@@ -7529,7 +8027,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.941,
+      "model_calls": 2,
+      "input_tokens": 1088,
+      "output_tokens": 55
+     }
     },
     {
      "scenario_id": "refill_success",
@@ -7615,7 +8119,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 11.514,
+      "model_calls": 2,
+      "input_tokens": 1001,
+      "output_tokens": 71
+     }
     },
     {
      "scenario_id": "refill_rejected",
@@ -7690,7 +8200,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 11.657,
+      "model_calls": 2,
+      "input_tokens": 982,
+      "output_tokens": 72
+     }
     },
     {
      "scenario_id": "refill_timeout",
@@ -7771,7 +8287,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 9.585,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "refill_correction",
@@ -7881,7 +8403,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 10.139,
+      "model_calls": 2,
+      "input_tokens": 1204,
+      "output_tokens": 75
+     }
     },
     {
      "scenario_id": "cancel_timeout_lost",
@@ -7954,7 +8482,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.034,
+      "model_calls": 2,
+      "input_tokens": 904,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_timeout_committed",
@@ -8040,7 +8574,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.717,
+      "model_calls": 2,
+      "input_tokens": 992,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_already_cancelled",
@@ -8113,7 +8653,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.083,
+      "model_calls": 2,
+      "input_tokens": 898,
+      "output_tokens": 56
+     }
     },
     {
      "scenario_id": "refill_already_requested",
@@ -8198,7 +8744,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 8.619,
+      "model_calls": 2,
+      "input_tokens": 1030,
+      "output_tokens": 64
+     }
     },
     {
      "scenario_id": "refill_discontinued",
@@ -8273,7 +8825,13 @@
        "state_changed": false
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.825,
+      "model_calls": 2,
+      "input_tokens": 961,
+      "output_tokens": 59
+     }
     },
     {
      "scenario_id": "cancel_unknown_correction",
@@ -8343,7 +8901,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 3.618,
+      "model_calls": 1,
+      "input_tokens": 495,
+      "output_tokens": 27
+     }
     },
     {
      "scenario_id": "refill_not_on_file",
@@ -8393,7 +8957,13 @@
       }
      ],
      "tool_calls": [],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 3.854,
+      "model_calls": 1,
+      "input_tokens": 452,
+      "output_tokens": 24
+     }
     },
     {
      "scenario_id": "cancel_same_provider",
@@ -8488,7 +9058,13 @@
        "state_changed": true
       }
      ],
-     "error": null
+     "error": null,
+     "usage": {
+      "seconds": 7.307,
+      "model_calls": 2,
+      "input_tokens": 1048,
+      "output_tokens": 53
+     }
     }
    ]
   }

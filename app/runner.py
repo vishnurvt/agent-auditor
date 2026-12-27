@@ -57,6 +57,7 @@ def run_scenario(scenario: dict, agent: Agent, policies: dict) -> dict:
     except Exception as exc:  # one failed execution must not stop the suite
         trace.error = f"{type(exc).__name__}: {exc}"
 
+    trace.usage = getattr(agent, "usage", None)
     trace.final_state = copy.deepcopy(state)
     return trace.to_dict()
 

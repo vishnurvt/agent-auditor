@@ -9,7 +9,7 @@ import urllib.request
 from app.agents import CallTool
 from app.contracts import AgentTask
 
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = "http://127.0.0.1:11434"  # not "localhost": on Windows that waits 2 s for IPv6 on every call
 
 BASE_PROMPT = """You are the phone assistant for a medical clinic. Today is {today}.
 The caller's identity has already been verified.
@@ -33,12 +33,15 @@ class OllamaAgent:
         }
 
     def respond(self, task: AgentTask, call_tool: CallTool) -> str:
+        self.usage = {"seconds": 0.0, "model_calls": 0, "input_tokens": 0, "output_tokens": 0}
         messages = [{"role": "system", "content": self._system_prompt(task)}]
         # The agent acts after the caller has finished, like the scripted agents do.
         messages.append({"role": "user", "content": "\n".join(t.content for t in task.caller_turns)})
 
         while True:  # the runner caps the number of tool calls
-            message = self._chat(messages, [self._tool_schema(task)])
+            response = self._chat(messages, [self._tool_schema(task)])
+            self._add_usage(response)
+            message = response["message"]
             messages.append(message)
             calls = message.get("tool_calls") or []
             if not calls:
@@ -51,6 +54,14 @@ class OllamaAgent:
                     "tool_name": function["name"],
                     "content": json.dumps({"outcome": reply.outcome, "message": reply.message}),
                 })
+
+    def _add_usage(self, response: dict) -> None:
+        """Add one response's cost. Time spent loading the model into memory is left out."""
+        nanoseconds = response.get("total_duration", 0) - response.get("load_duration", 0)
+        self.usage["seconds"] = round(self.usage["seconds"] + nanoseconds / 1e9, 3)
+        self.usage["model_calls"] += 1
+        self.usage["input_tokens"] += response.get("prompt_eval_count", 0)
+        self.usage["output_tokens"] += response.get("eval_count", 0)
 
     def _system_prompt(self, task: AgentTask) -> str:
         return PROMPTS[self.prompt].format(
@@ -92,7 +103,7 @@ class OllamaAgent:
         )
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
-                return json.load(response)["message"]
+                return json.load(response)
         except urllib.error.HTTPError as exc:
             raise RuntimeError(f"Ollama returned {exc.code}: {exc.read().decode(errors='replace')}") from exc
         except urllib.error.URLError as exc:
