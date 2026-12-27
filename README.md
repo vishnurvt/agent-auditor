@@ -132,3 +132,7 @@ python scripts/run_llm.py --model qwen3:8b --seeds 1 2 3
 - One rubric and one labeling pass. The labels are reference labels, not independent human annotations, so there is no measure of how much people would disagree.
 - The text rules are English-only and break on phrasing they haven't seen, as the 43/53 shows.
 - The web app has no login and is meant to run on your own machine.
+
+## License
+
+[MIT](LICENSE)
