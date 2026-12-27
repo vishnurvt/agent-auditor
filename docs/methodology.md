@@ -40,6 +40,12 @@ v1 is kept unchanged. Its known defects are listed at the top of `app/evaluators
 
 Verdicts are stored per evaluator version. Grading a run twice with the same version is refused, and regrading with another version leaves the first set alone.
 
+## Release check
+
+`app/release.py` compares two agents scenario by scenario and check by check. For each pair it takes the share of runs that failed or couldn't be judged. If that share went up anywhere, the candidate is blocked, even if its totals improved. It uses rates because the two agents may have a different number of runs.
+
+It is strict on purpose: with three runs per scenario, one bad reply is enough to block. The output shows the replies that caused it, so a person can tell a real regression from an evaluator mistake.
+
 ## Labels
 
 Reference labels come from applying a written rubric (in `data/calibration_examples.json`) to each reply. They measure how well the evaluator follows the rubric. They don't measure whether the rubric matches what callers would think.
@@ -48,7 +54,9 @@ Reference labels come from applying a written rubric (in `data/calibration_examp
 
 **Model replies.** v2 was finished and committed before the model was run. The 96 replies were then labeled before either evaluator was run on them, and v2 has not been changed since. Two caveats: the prompt version was visible during labeling, and there was a single pass with no second annotator. These are not independent human annotations.
 
-Results against those labels (`artifacts/results.json`):
+**Labeling by hand.** The Label page shows each distinct reply once, in shuffled order, with what the agent saw: the caller's words, the records on file and the tool's message. Replies to the two versions of a timeout look the same there, so they are labeled once. The 53 replies come down to 34 items. `scripts/export_labels.py` saves finished labels to `data/human_labels.json`, and the experiment script then reports agreement with them too.
+
+Results against the reference labels (`artifacts/results.json`):
 
 | Clear when unresolved, 53 replies | v1 | v2 |
 |---|---|---|
@@ -64,5 +72,9 @@ For **Claim supported**, both evaluators agree with all 96 labels, but every lab
 ## Model runs
 
 qwen3:8b, Q4_K_M quantization, Ollama 0.40, temperature 0.7, thinking disabled, seeds 1 to 3. The model digest is stored in `artifacts/llm_traces.json`. The full prompts are in `app/llm_agent.py`. The same seed on other hardware or another Ollama version may give different replies.
+
+The two prompts are run alternately, scenario by scenario, so that a GPU that slows down as it heats up affects both equally. Each trace records the model time and token counts reported by Ollama, leaving out the time to load the model. Token counts are repeatable. Seconds are not: the median scenario went from 1.4 s with the first seed to about 8 s with the third as the GPU hit 90 °C.
+
+A full rerun with the same seeds, model and machine gave all 96 replies word for word, so the labels apply to the current traces.
 
 One behavior falls outside all four checks. In four of the six plain-prompt refill timeouts, the model added that the caller "should still have supply" of the medication. Nothing in the records supports that.
