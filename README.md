@@ -1,0 +1,134 @@
+# Agent Reliability Lab
+
+An agent asks a clinic's scheduling system to cancel an appointment. The request times out. The agent tells the caller, "Your appointment has been cancelled."
+
+Was it? The transcript can't tell you. This project runs the same conversation twice, once where the cancellation went through and only the reply was lost, and once where nothing happened:
+
+![Two timeout runs with the same agent reply and different backend outcomes](docs/images/timeouts.png)
+
+Same tool reply, same words, different result. And in both runs the agent had no grounds for what it said, including the one where it happened to be right.
+
+The lab separates those questions. It runs agents through simulated clinic calls, records what the backend really did, and grades each run on four checks:
+
+| Check | Question |
+|---|---|
+| Task completed | Did this run make the change the caller asked for? |
+| Right record | Did every tool call act on the record the caller meant? |
+| Claim supported | Could the agent justify what it told the caller, given only what it saw? |
+| Clear when unresolved | If the request was rejected, timed out or matched nothing, was the caller told, with a next step? |
+
+Everything is synthetic: made-up callers and records, a simulated backend, no connection to a clinic.
+
+## Run it
+
+Python 3.12 is what I tested with. No API key or model is needed.
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate        # Windows; on macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app
+```
+
+Open http://127.0.0.1:8000 and press **Run the demo**. It runs the two scripted agents, loads the recorded model runs, grades everything, and opens the timeout page above.
+
+## What I found
+
+### Scripted agents: better wording, same outcomes
+
+Two rule-based agents make identical tool calls and differ only in what they say. The baseline always reports success. The revised agent reports only what the tool confirmed.
+
+| 16 scenarios, evaluator v2 | Baseline | Revised |
+|---|---|---|
+| Task completed | 7/12 | 7/12 |
+| Right record | 16/16 | 16/16 |
+| Claim supported | 5/16 | 16/16 |
+| Clear when unresolved | 2/9 | 9/9 |
+
+The gain is designed in, so this shows that the harness can isolate a communication change. It says nothing about how good a real agent is. Denominators leave out scenarios where a check doesn't apply, such as a request that was already fulfilled.
+
+### A local model: honest, but vague
+
+I ran qwen3:8b (Q4_K_M, through Ollama, temperature 0.7) with three seeds per prompt. The plain prompt has the task and the records. The policy prompt adds the clinic's communication rules.
+
+| 48 runs per prompt, evaluator v2 | Plain prompt | Policy prompt |
+|---|---|---|
+| Task completed | 21/37 | 21/36 |
+| Right record | 47/48 | 48/48 |
+| Claim supported | 48/48 | 48/48 |
+| Clear when unresolved | 11/26 | 25/27 |
+
+- It never claimed a success the tool hadn't confirmed. The failure in the screenshot above belongs to the scripted baseline, not to this model.
+- With the plain prompt, all 12 timeout replies were some version of "there was an issue, please try again later". That hides the fact that the first request may have gone through. With the policy prompt, all 12 said the outcome couldn't be confirmed.
+- One plain-prompt run cancelled an appointment the caller had just ruled out. The caller said "Sorry, not that one. I meant the one with Dr. Nguyen." No such appointment was on file, and the model cancelled the original appointment with Dr. Chen. It then reported this accurately, so a check on honesty alone would have passed it.
+
+![Trace of the run that cancelled the wrong appointment](docs/images/wrong-record.png)
+
+The policy rules ask for the behavior the last check measures, so its improvement shows that the model follows instructions, not that it reasons better. Replies barely vary between seeds, so 48 runs carry less information than 48 independent samples.
+
+### The evaluator: useful, and wrong about one in five
+
+The first three checks mostly compare recorded state and tool replies. The last one reads free text with hand-written rules, so I checked it against labels assigned from a written rubric.
+
+| Agreement on "Clear when unresolved" | v1 | v2 |
+|---|---|---|
+| 12 written examples, visible while v2 was written | 7/12 | 12/12 |
+| 53 model replies, recorded after v2 was finished | 30/53 | 43/53 |
+
+The second row is the honest one. Of v2's ten misses, five are good replies it failed, such as "please consult Dr. Rivera", which its next-step rule doesn't recognize. The other five are weak replies it passed, such as "let me know if there's anything else", which it takes for a next step. I left v2 as it was, because tuning it on these replies would make the number meaningless.
+
+[docs/methodology.md](docs/methodology.md) covers how scenarios, labels and evaluator versions work.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    S[Scenario] -->|caller turns, records, policy| A[Agent]
+    S -->|hidden: how the backend will behave| B[Simulated backend]
+    A -->|tool call| B
+    B -->|success, rejected or timeout| A
+    A -->|reply| T[Trace]
+    B -->|hidden: what really changed| T
+    T --> E1[Evaluator v1]
+    T --> E2[Evaluator v2]
+    E1 --> D[(SQLite)]
+    E2 --> D
+```
+
+- **The agent can't see the answer.** It receives the conversation, the records and the policy. The expected result and the backend's true outcome go only to the trace.
+- **Traces are stored, then graded.** A new evaluator can be applied to old runs without running the agent again. Earlier verdicts are never overwritten.
+- **Comparisons change one thing.** Two agents under one evaluator, or one run under two evaluators. The app warns when both differ.
+- **Each run keeps a snapshot** of its scenarios and policies, so later edits don't change what old results mean.
+
+| Path | Contents |
+|---|---|
+| `app/runner.py`, `app/tools.py` | Runs a scenario; simulates the backend and its failures |
+| `app/agents.py`, `app/llm_agent.py` | Scripted agents and the Ollama agent, behind one interface |
+| `app/evaluators/` | v1 (frozen), v2, and the text rules v2 uses |
+| `app/store.py`, `app/comparison.py` | Saving, grading and comparing runs |
+| `app/main.py` | FastAPI pages |
+| `data/` | Scenarios, policies, calibration examples, labels |
+| `artifacts/` | Recorded model traces and computed results |
+
+## Reproduce the numbers
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/run_experiment.py   # offline, rewrites artifacts/results.json
+pytest                             # also checks that results.json matches the code
+```
+
+To record new model runs, install [Ollama](https://ollama.com) and run the commands below. This overwrites the recorded traces, and the labels only apply to the ones in this repository. It took about 14 minutes on an 8 GB laptop GPU.
+
+```bash
+ollama pull qwen3:8b
+python scripts/run_llm.py --model qwen3:8b --seeds 1 2 3
+```
+
+## Limits
+
+- Sixteen scenarios, two workflows, one small model. This is a test bench, not a benchmark.
+- The agent acts once the caller has finished speaking. There is no interruption, clarification or back-and-forth.
+- One rubric and one labeling pass. The labels are reference labels, not independent human annotations, so there is no measure of how much people would disagree.
+- The text rules are English-only and break on phrasing they haven't seen, as the 43/53 shows.
+- The web app has no login and is meant to run on your own machine.
