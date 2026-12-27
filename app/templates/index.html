@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>Did the agent do what it said it did?</h1>
+  <p>Each run puts an agent through 16 clinic calls against a simulated backend that sometimes rejects requests or times out. The lab records what the agent said and what really happened, then checks one against the other.</p>
+  <div class="actions">
+    <form method="post" action="/demo"><button class="primary">Run the demo</button></form>
+    <form method="post" action="/runs" class="inline">
+      <label for="agent">or run one agent</label>
+      <select id="agent" name="agent">{% for a in agents %}<option>{{ a }}</option>{% endfor %}</select>
+      <button>Run</button>
+    </form>
+  </div>
+</section>
+
+{% if baseline and revised %}
+<section>
+  <h2>Latest baseline and revised runs</h2>
+  <div class="tiles">
+    {% for m in metrics %}
+    <div class="tile">
+      <div class="tile-name">{{ metric_labels[m][0] }}</div>
+      <div class="tile-value">{{ ui.ratio(baseline.scores[m]) }} <span class="arrow">→</span> {{ ui.ratio(revised.scores[m]) }}</div>
+      <p>{{ metric_labels[m][1] }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="actions">
+    <a class="button" href="/timeouts?run={{ baseline.id }}">See the timeout cases</a>
+    <a class="button" href="/compare?a={{ baseline.id }}:{{ baseline.evaluator }}&b={{ revised.id }}:{{ revised.evaluator }}">Compare the two runs</a>
+  </p>
+</section>
+{% endif %}
+
+<section>
+  <h2>All runs</h2>
+  {% if runs %}
+  <div class="scroll"><table>
+    <thead><tr><th>Run</th><th>Agent</th>{{ ui.metric_heads() }}<th>Evaluator</th><th>Created (UTC)</th></tr></thead>
+    <tbody>
+      {% for r in runs %}
+      <tr>
+        <td><a href="/runs/{{ r.id }}">#{{ r.id }}</a></td>
+        <td>{{ r.agent }}{% if r.source == 'recorded' %} <span class="tag">recorded</span>{% endif %}</td>
+        {% for m in metrics %}<td>{{ ui.ratio(r.scores[m]) }}</td>{% endfor %}
+        <td>{{ r.evaluator }}</td>
+        <td class="muted nowrap">{{ r.created_at[:16] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted">Scores are passes out of the scenarios where the check applies.</p>
+  {% else %}
+  <p class="empty">No runs yet. The demo takes about a second and works offline.</p>
+  {% endif %}
+</section>
+{% endblock %}

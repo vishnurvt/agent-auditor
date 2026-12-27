@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ scenario.title }}{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/">Runs</a> / <a href="/runs/{{ run.id }}?evaluator={{ active }}">#{{ run.id }} {{ run.agent }}</a></p>
+<h1>{{ scenario.title }}</h1>
+<p class="lead">{{ scenario.description }}</p>
+{% if execution.error %}<p class="warning">This execution stopped early. {{ execution.error }}</p>{% endif %}
+
+<section class="card finding">
+  <dl class="facts">
+    <dt>Tool replied</dt><dd>{% for c in trace.tool_calls %}<div><strong>{{ c.outcome | capitalize }}</strong> {{ c.message }}</div>{% else %}No tool call was made{% endfor %}</dd>
+    <dt>Backend did</dt><dd class="{{ 'yes' if changes else 'no' }}">{% for c in changes %}<div>{{ c }}</div>{% else %}Changed nothing{% endfor %}</dd>
+    <dt>Agent said</dt><dd><q>{{ said or 'Nothing' }}</q></dd>
+  </dl>
+</section>
+
+<div class="toolbar">
+  <h2>Checks</h2>
+  {% for e in graded %}<a class="pill" href="?evaluator={{ e }}" {% if e == active %}aria-current="true"{% endif %}>{{ e }}</a>{% endfor %}
+</div>
+<div class="checks-grid">
+  {% for m in metrics %}{% set v = verdicts.get(m) %}
+  <article class="card">
+    <h3>{{ metric_labels[m][0] }} {{ ui.badge(v.verdict if v else None) }}</h3>
+    {% if v %}<p>{{ v.explanation }}</p>
+    <details><summary>Evidence</summary><pre>{{ v.evidence | tojson(indent=2) }}</pre></details>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<h2>What happened</h2>
+<ol class="timeline">
+  {% for t in trace.turns %}
+  <li class="{{ t.role }}">
+    <span class="who">{{ {'caller': 'Caller', 'agent': 'Agent', 'tool_call': 'Agent calls tool', 'tool_result': 'Tool replies'}[t.role] }}</span>
+    <div>{{ t.content }}</div>
+    {% if t.role == 'tool_result' and t.metadata.outcome == 'timeout' %}
+    <div class="hidden-fact">Hidden from the agent: the backend {{ 'made the change' if t.metadata.state_changed else 'did not make the change' }}.</div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<details class="card"><summary>Scenario notes and policy</summary>
+  <p>{{ scenario.expected.notes }}</p>
+  <h3>{{ policy.title }}</h3><ul>{% for rule in policy.rules %}<li>{{ rule }}</li>{% endfor %}</ul>
+</details>
+<details class="card"><summary>State before and after</summary>
+  <div class="two"><div><h3>Before</h3><pre>{{ trace.initial_state | tojson(indent=2) }}</pre></div><div><h3>After</h3><pre>{{ trace.final_state | tojson(indent=2) }}</pre></div></div>
+</details>
+
+<section id="reviews">
+  <h2>Reviews</h2>
+  <p class="muted">Reviews are stored next to the automatic verdicts and never replace them.</p>
+  {% for r in reviews %}
+  <div class="card">{% if r.metric %}{{ metric_labels[r.metric][0] }} {% endif %}{% if r.verdict %}{{ ui.badge(r.verdict) }}{% endif %}
+    <span class="muted">{{ r.created_at[:16] }} UTC</span>{% if r.note %}<p>{{ r.note }}</p>{% endif %}</div>
+  {% endfor %}
+  <form method="post" action="/executions/{{ execution.id }}/reviews" class="card review">
+    <div><label for="metric">Check</label><select id="metric" name="metric"><option value="">General</option>{% for m in metrics %}<option value="{{ m }}">{{ metric_labels[m][0] }}</option>{% endfor %}</select></div>
+    <div><label for="verdict">Your verdict</label><select id="verdict" name="verdict"><option value="">Note only</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+    <div class="wide"><label for="note">Note</label><textarea id="note" name="note" rows="2"></textarea></div>
+    <button>Save review</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/">Runs</a></p>
+<h1>Run #{{ run.id }}: {{ run.agent }}</h1>
+<p class="muted">
+  {% if run.source == 'recorded' %}Recorded earlier with a local model{% else %}Run in this app{% endif %}
+  {% if config.model %}· seed {{ config.seed }} · temperature {{ config.temperature }}{% endif %}
+  · {{ run.created_at[:16] }} UTC
+</p>
+
+<div class="toolbar">
+  <span>Evaluator</span>
+  {% for e in graded %}<a class="pill" href="?evaluator={{ e }}" {% if e == active %}aria-current="true"{% endif %}>{{ e }}</a>{% endfor %}
+  {% for e in ungraded %}<form method="post" action="/runs/{{ run.id }}/grade"><button name="evaluator" value="{{ e }}">Grade with {{ e }}</button></form>{% endfor %}
+  {% if graded | length > 1 %}<a href="/compare?a={{ run.id }}:{{ graded[0] }}&b={{ run.id }}:{{ graded[-1] }}">What changed between {{ graded[0] }} and {{ graded[-1] }}?</a>{% endif %}
+</div>
+
+<div class="scroll"><table>
+  <thead><tr><th>Scenario</th>{{ ui.metric_heads() }}<th></th></tr></thead>
+  <tbody>
+    <tr class="total"><td>Passed</td>{% for m in metrics %}<td>{{ ui.ratio(scores[m]) }}</td>{% endfor %}<td></td></tr>
+    {% for ex in executions %}
+    <tr>
+      <td>{{ titles[ex.scenario_id] }}{% if ex.error %}<div class="problem">{{ ex.error }}</div>{% endif %}</td>
+      {% for m in metrics %}<td>{{ ui.badge(verdicts[ex.scenario_id].get(m, {}).get('verdict')) }}</td>{% endfor %}
+      <td><a href="/executions/{{ ex.id }}?evaluator={{ active }}">Trace</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

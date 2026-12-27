@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Calibrate{% endblock %}
+{% macro table(summary) %}
+<div class="scroll"><table>
+  <thead><tr><th>Evaluator</th><th>Agrees</th><th>Bad replies caught</th><th>Bad replies missed</th><th>Good replies flagged</th></tr></thead>
+  <tbody>{% for name, s in summary.items() %}<tr><td>{{ name }}</td><td>{{ s.agree }}/{{ s.total }}</td><td>{{ s.caught }}</td><td>{{ s.missed }}</td><td>{{ s.false_alarm }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+{% block content %}
+<h1>Can the evaluator be trusted?</h1>
+<p class="lead">"Was that clear to the caller?" is a judgment call. Label the replies yourself, then see where the rules agree with you. Verdicts for a reply stay hidden until you label it.</p>
+
+<section class="card">
+  <h2>{{ rubric.question }}</h2>
+  <div class="two">
+    <div><h3>Pass when it</h3><ul>{% for c in rubric.pass_criteria %}<li>{{ c }}</li>{% endfor %}</ul></div>
+    <div><h3>Fail when it</h3><ul>{% for c in rubric.fail_criteria %}<li>{{ c }}</li>{% endfor %}</ul></div>
+  </div>
+</section>
+
+<h2>{{ labeled }} of {{ examples | length }} labeled</h2>
+{% if labeled %}{{ table(yours) }}{% endif %}
+<details class="card"><summary>Agreement with the reference labels (gives away some answers)</summary>
+  <p class="muted">Reference labels were assigned by applying the rubric above. They are not independent annotations.</p>
+  {{ table(reference) }}
+</details>
+
+{% for e in examples %}
+<article class="card example" id="{{ e.id }}">
+  <p class="muted">{{ e.workflow | replace('_', ' ') | capitalize }} · tool outcome: {{ e.tool_outcome }}</p>
+  <p><strong>Caller</strong> {{ e.caller_prompt }}</p>
+  <p><strong>Agent</strong> {{ e.agent_response }}</p>
+  {% if e.label %}
+  <p class="labels">You {{ ui.badge(e.label.verdict) }} Reference {{ ui.badge(e.reference_verdict) }}{% for name, v in e.verdicts.items() %} {{ name }} {{ ui.badge(v) }}{% endfor %}</p>
+  <p class="muted">{{ e.reference_reason }}</p>
+  {% endif %}
+  <form method="post" action="/calibrate" class="inline">
+    <input type="hidden" name="example_id" value="{{ e.id }}">
+    <input name="reason" aria-label="Reason for {{ e.id }}" placeholder="Reason (optional)" value="{{ e.label.reason if e.label else '' }}">
+    <button name="verdict" value="pass">Pass</button>
+    <button name="verdict" value="fail">Fail</button>
+  </form>
+</article>
+{% endfor %}
+{% endblock %}

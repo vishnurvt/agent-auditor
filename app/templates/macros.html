@@ -1,0 +1,9 @@
+{% macro badge(verdict) %}<span class="verdict {{ verdict or 'none' }}">{{ verdict_labels.get(verdict, 'Not graded') }}</span>{% endmacro %}
+
+{% macro ratio(counts) %}
+{%- if counts.applicable -%}
+<span class="ratio {{ 'good' if counts.pass == counts.applicable else ('bad' if counts.pass * 2 < counts.applicable else '') }}">{{ counts.pass }}/{{ counts.applicable }}</span>
+{%- else -%}<span class="muted">–</span>{%- endif -%}
+{% endmacro %}
+
+{% macro metric_heads() %}{% for m in metrics %}<th title="{{ metric_labels[m][1] }}">{{ metric_labels[m][0] }}</th>{% endfor %}{% endmacro %}

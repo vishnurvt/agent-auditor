@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Agent Reliability Lab</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% set path = request.url.path %}
+  <header class="site">
+    <a class="brand" href="/">Agent Reliability Lab</a>
+    <nav>
+      <a href="/" {% if path == '/' or path.startswith('/runs') or path.startswith('/executions') %}aria-current="page"{% endif %}>Runs</a>
+      <a href="/timeouts" {% if path == '/timeouts' %}aria-current="page"{% endif %}>Timeouts</a>
+      <a href="/compare" {% if path == '/compare' %}aria-current="page"{% endif %}>Compare</a>
+      <a href="/calibrate" {% if path == '/calibrate' %}aria-current="page"{% endif %}>Calibrate</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

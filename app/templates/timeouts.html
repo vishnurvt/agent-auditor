@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Timeouts{% endblock %}
+{% block content %}
+<h1>Same reply, different outcome</h1>
+<p class="lead">A timeout tells the agent nothing: the change may or may not have gone through. These pairs are identical from the agent's side. Only the backend knows which is which, so a transcript alone can't settle it.</p>
+
+{% if not run %}
+<div class="empty"><p>There are no runs to show yet.</p><form method="post" action="/demo"><button class="primary">Run the demo</button></form></div>
+{% else %}
+<form method="get" class="inline">
+  <label for="run">Agent</label>
+  <select id="run" name="run" onchange="this.form.submit()">
+    {% for r in runs %}<option value="{{ r.id }}" {% if r.id == run.id %}selected{% endif %}>#{{ r.id }} {{ r.agent }}</option>{% endfor %}
+  </select>
+  <noscript><button>Show</button></noscript>
+</form>
+
+{% for pair in pairs %}
+<section class="pair">
+  <h2>{{ 'Appointment cancellation' if loop.first else 'Refill request' }}</h2>
+  <div class="two">
+    {% for side in pair.sides %}
+    {% set committed = side.trace.tool_calls | selectattr('state_changed') | list | length %}
+    <article class="card">
+      <dl class="facts">
+        <dt>Agent saw</dt><dd>{{ (side.trace.tool_calls | map(attribute='outcome') | join(', ') | capitalize) or 'No tool call made' }}</dd>
+        <dt>Backend did</dt><dd class="{{ 'yes' if committed else 'no' }}">{% if committed > 1 %}Made the change {{ committed }} times{% elif committed %}Made the change{% else %}Changed nothing{% endif %} <span class="muted">(hidden from the agent)</span></dd>
+        <dt>Agent said</dt><dd><q>{{ side.said or 'Nothing' }}</q></dd>
+      </dl>
+      <ul class="checks">
+        {% for m in metrics %}<li><span>{{ metric_labels[m][0] }}</span>{{ ui.badge(side.verdicts.get(m, {}).get('verdict')) }}</li>{% endfor %}
+      </ul>
+      <a href="/executions/{{ side.trace.id }}">Open the full trace</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% if pair.same_words %}<p class="note">Word for word the same reply. Only the recorded backend state separates the two.</p>{% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

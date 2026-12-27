@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Compare{% endblock %}
+{% block content %}
+<h1>Compare</h1>
+<p class="lead">Compare two agents under one evaluator, or one run under two evaluators.</p>
+<form method="get" class="card compare-form">
+  {% for side, value, label in [('a', a, 'Before'), ('b', b, 'After')] %}
+  <div><label for="{{ side }}">{{ label }}</label>
+    <select id="{{ side }}" name="{{ side }}" required>
+      <option value="">Choose a graded run</option>
+      {% for o in options %}<option value="{{ o.value }}" {% if o.value == value %}selected{% endif %}>{{ o.label }}</option>{% endfor %}
+    </select></div>
+  {% endfor %}
+  <button class="primary">Compare</button>
+</form>
+
+{% if result %}
+{% for w in result.warnings %}<p class="warning">{{ w }}</p>{% endfor %}
+<div class="scroll"><table>
+  <thead><tr><th>Check</th><th>{{ labels[a] }}</th><th>{{ labels[b] }}</th></tr></thead>
+  <tbody>{% for m in metrics %}<tr><td>{{ metric_labels[m][0] }}<div class="muted">{{ metric_labels[m][1] }}</div></td><td>{{ ui.ratio(result.scores[m][0]) }}</td><td>{{ ui.ratio(result.scores[m][1]) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+
+<h2>{{ result.counts.improved }} improved, {{ result.counts.regressed }} regressed, {{ result.counts.changed }} changed otherwise, {{ result.counts.unchanged }} unchanged</h2>
+<div class="toolbar">
+  {% for key, text in [('changed', 'Differences'), ('regressed', 'Regressions'), ('all', 'Everything')] %}
+  <a class="pill" href="?a={{ a }}&b={{ b }}&show={{ key }}" {% if show == key %}aria-current="true"{% endif %}>{{ text }}</a>
+  {% endfor %}
+</div>
+{% if result.rows %}
+<div class="scroll"><table>
+  <thead><tr><th>Scenario</th><th>Check</th><th>Before</th><th>After</th><th>Why</th></tr></thead>
+  <tbody>
+    {% for row in result.rows %}
+    <tr>
+      <td><code>{{ row.scenario_id }}</code></td>
+      <td>{{ metric_labels[row.metric][0] }}</td>
+      <td>{% if row.before %}<a href="/executions/{{ row.before.execution_id }}?evaluator={{ a.split(':')[1] }}">{{ ui.badge(row.before.verdict) }}</a>{% endif %}</td>
+      <td>{% if row.after %}<a href="/executions/{{ row.after.execution_id }}?evaluator={{ b.split(':')[1] }}">{{ ui.badge(row.after.verdict) }}</a>{% endif %}</td>
+      <td class="why">{{ (row.after or row.before).explanation }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">Nothing to show for this filter.</p>{% endif %}
+{% endif %}
+{% endblock %}
