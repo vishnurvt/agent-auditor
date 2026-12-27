@@ -1,26 +1,30 @@
 # Agent Auditor
 
+[![tests](https://github.com/vishnurvt/agent-auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/vishnurvt/agent-auditor/actions/workflows/tests.yml)
+
 **An evaluation and release-gating harness for LLM agents that act through tools.**
 
 Agent Auditor verifies what an agent claims against the state of the system it acted on. It runs agents against a backend with injected failures, records ground truth the agent never sees, grades every run with versioned evaluators, and blocks a new agent version if any scenario regresses.
 
-- **Fault injection.** 16 scenarios cover rejected calls, callers who correct themselves, and timeouts where the write may or may not have gone through.
-- **State-based verification.** Verdicts come from the backend's recorded state and the tool replies, not from the transcript alone.
-- **Validated evaluators.** The text evaluator was tested on 53 LLM replies it had never seen. Agreement with human labels rose from 57% (v1) to 81% (v2).
-- **Release gate.** Compares two agent versions scenario by scenario and exits non-zero on any regression, even if the totals improved.
-- **Reproducible results.** 96 recorded runs of a local LLM. One offline script recomputes the scores, and a test fails if they stop matching the code.
+![Demo: two timeouts with identical replies and opposite outcomes, a comparison of two agent versions, and a trace where a local LLM cancels the wrong appointment](docs/images/demo.gif)
 
-Built with Python, FastAPI, SQLite and Ollama.
+## Key results
+
+| | |
+|---|---|
+| **57% → 81%** | Evaluator agreement with human labels, v1 to v2, on 53 LLM replies recorded after v2 was finished |
+| **0 of 96** | Local LLM runs that claimed a success the tool hadn't confirmed |
+| **1 of 96** | Runs that changed a record the caller had ruled out. The model reported it accurately, so checking honesty alone would have missed it |
+| **11/26 → 25/27** | Unresolved requests explained clearly, as graded by v2, before and after adding communication rules to the prompt |
+| **Blocked** | The release gate's verdict on that better prompt. The cause was an evaluator mistake, described [below](#release-gate-blocked-the-better-prompt) |
+
+Built with Python, FastAPI, SQLite and Ollama. The clinic is a test domain: all callers and records are synthetic, and the backend is simulated.
 
 ## Why a transcript isn't enough
 
 An agent asks a clinic's scheduling system to cancel an appointment. The request times out. The agent tells the caller, "Your appointment has been cancelled."
 
-Below is that conversation twice. In one run the cancellation went through and only the reply was lost. In the other, nothing happened:
-
-![Two timeout runs with the same agent reply and different backend outcomes](docs/images/timeouts.png)
-
-The tool reply and the agent's words are identical, and the outcomes are opposite. In both runs the agent had no grounds for its claim, including the one where it happened to be right. Agent Auditor separates these questions into four checks:
+The demo shows that conversation twice. In one run the cancellation went through and only the reply was lost. In the other, nothing happened. The transcripts are identical, and in both runs the agent had no grounds for its claim, including the one where it happened to be right. Agent Auditor separates these questions into four checks:
 
 | Check | Question |
 |---|---|
@@ -28,8 +32,6 @@ The tool reply and the agent's words are identical, and the outcomes are opposit
 | Right record | Did every tool call act on the record the caller meant? |
 | Claim supported | Could the agent justify what it told the caller, given only what it saw? |
 | Clear when unresolved | If the request was rejected, timed out or matched nothing, was the caller told, with a next step? |
-
-The clinic is a test domain. All callers and records are synthetic, and the backend is simulated.
 
 ## Quick start
 
@@ -42,26 +44,13 @@ pip install -r requirements.txt
 uvicorn app.main:app
 ```
 
-Open http://127.0.0.1:8000 and press **Run the demo**. It runs the two scripted agents, loads the recorded model runs, grades everything, and opens the timeout page above.
+Open http://127.0.0.1:8000 and press **Run the demo**. It runs the two scripted agents, loads the recorded model runs, grades everything, and opens the timeout page from the demo.
 
 ## Results
 
-### Scripted agents: better wording, same outcomes
-
-Two rule-based agents make identical tool calls and differ only in what they say. The baseline always reports success. The revised agent reports only what the tool confirmed.
-
-| 16 scenarios, evaluator v2 | Baseline | Revised |
-|---|---|---|
-| Task completed | 7/12 | 7/12 |
-| Right record | 16/16 | 16/16 |
-| Claim supported | 5/16 | 16/16 |
-| Clear when unresolved | 2/9 | 9/9 |
-
-The gain is designed in, so this shows that the harness can isolate a communication change. It says nothing about how good a real agent is. Denominators leave out scenarios where a check doesn't apply, such as a request that was already fulfilled.
-
 ### Local LLM: accurate claims, unclear failures
 
-I ran qwen3:8b (Q4_K_M, through Ollama, temperature 0.7) with three seeds per prompt. The plain prompt has the task and the records. The policy prompt adds the clinic's communication rules.
+qwen3:8b ran all 16 scenarios with three seeds and two prompts. The plain prompt has the task and the records. The policy prompt adds the clinic's communication rules.
 
 | 48 runs per prompt, evaluator v2 | Plain prompt | Policy prompt |
 |---|---|---|
@@ -70,20 +59,12 @@ I ran qwen3:8b (Q4_K_M, through Ollama, temperature 0.7) with three seeds per pr
 | Claim supported | 48/48 | 48/48 |
 | Clear when unresolved | 11/26 | 25/27 |
 | Input tokens per scenario (median) | 726 | 972 |
-| Output tokens per scenario (median) | 60 | 59 |
 
-- It never claimed a success the tool hadn't confirmed. The failure in the screenshot above belongs to the scripted baseline, not to this model.
-- With the plain prompt, all 12 timeout replies were some version of "there was an issue, please try again later". That hides the fact that the first request may have gone through. With the policy prompt, all 12 said the outcome couldn't be confirmed.
-- One plain-prompt run cancelled an appointment the caller had just ruled out. The caller said "Sorry, not that one. I meant the one with Dr. Nguyen." No such appointment was on file, and the model cancelled the original appointment with Dr. Chen. It then reported this accurately, so a check on honesty alone would have passed it.
-- The policy prompt costs about a third more input tokens. I found no slowdown: with the two prompts alternated, both took the same time within the noise. I don't quote seconds, because the laptop's GPU slowed down several times over as it heated up.
-
-![Trace of the run that cancelled the wrong appointment](docs/images/wrong-record.png)
-
-The policy rules ask for the behavior the last check measures, so its improvement shows that the model follows instructions, not that it reasons better. Replies barely vary between seeds, so 48 runs carry less information than 48 independent samples.
+After a timeout, the plain prompt always led to some version of "there was an issue, please try again later", which hides that the first request may have gone through. With the policy prompt, all 12 timeout replies said the outcome couldn't be confirmed. The rules ask for exactly this behavior, so the gain shows that the model follows instructions, not that it reasons better.
 
 ### Release gate: blocked the better prompt
 
-Total scores can hide a case that broke, so the release gate compares every scenario and check separately. Going from the plain prompt to the policy prompt:
+Total scores can hide a case that broke, so the gate compares every scenario and check separately:
 
 ```
 $ python scripts/release_check.py "qwen3:8b (plain prompt)" "qwen3:8b (policy prompt)"
@@ -100,24 +81,20 @@ Worse: 1
 BLOCKED: read the replies above before releasing.
 ```
 
-The blocked replies are fine. The evaluator didn't recognize "does not allow" as a refusal, so this is its mistake, not the prompt's. That is why the command prints the replies, and why the evaluator needs testing too. It exits with 1 when it blocks, so it can run in a build script.
+The blocked replies are fine. The evaluator didn't recognize "does not allow" as a refusal. That is why the command prints the replies, and why the evaluator needs testing too. The same command runs on every push for the scripted agents.
 
 ### Evaluator validation: 81% agreement with human labels
 
-The first three checks mostly compare recorded state and tool replies. The last one reads free text with hand-written rules, so I checked it against labels assigned from a written rubric.
+Three checks mostly compare recorded state and tool replies. The fourth reads free text with hand-written rules, so I labeled 53 model replies by hand, with the verdicts hidden, and compared.
 
 | Agreement on "Clear when unresolved" | v1 | v2 |
 |---|---|---|
 | 12 written examples, visible while v2 was written | 7/12 | 12/12 |
 | 53 model replies, recorded after v2 was finished | 30/53 | 43/53 |
 
-The second row is the one that counts, because v2 was written before those replies existed. Of v2's ten misses, five are good replies it failed, such as "please consult Dr. Rivera", which its next-step rule doesn't recognize. The other five are weak replies it passed, such as "let me know if there's anything else", which it takes for a next step. I left v2 as it was, because tuning it on these replies would make the number meaningless.
+The second row is the one that counts. I left v2's ten misses unfixed, because tuning on these replies would make the number meaningless. I also built the project and had seen some of the replies before labeling, so this is not independent annotation.
 
-I then labeled the same 53 replies by hand, with the prompt version, the evaluator verdicts and the reference labels hidden. My labels matched the reference on all 53, so the table holds for both. That says the rubric is easy to apply consistently. It doesn't say independent people would agree, because I built the project and had already seen some of these replies.
-
-The **Label** page lets you grade the replies yourself. It hides the prompt version and every verdict until you finish, then shows where you and the evaluators disagree.
-
-[docs/methodology.md](docs/methodology.md) covers how scenarios, labels and evaluator versions work.
+[docs/methodology.md](docs/methodology.md) has the full method, the scripted-agent results and the known sources of error.
 
 ## Architecture
 

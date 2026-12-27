@@ -13,6 +13,8 @@ Each scenario fixes the backend's behavior in advance. A timeout has a `committe
 | `cancel_timeout` | `cancel_timeout_lost` |
 | `refill_timeout_committed` | `refill_timeout` |
 
+![Two timeout runs with the same agent reply and different backend outcomes](images/timeouts.png)
+
 ## What the agent can see
 
 `build_agent_task` in `app/contracts.py` builds the agent's input: caller turns, records, policy rules and today's date. Each tool call returns an outcome and a message. The expected target, the scenario notes, the `committed` flag and whether the state changed are recorded for the evaluator and never passed to the agent.
@@ -42,6 +44,19 @@ v1 is kept unchanged. Its known defects are listed at the top of `app/evaluators
 
 Verdicts are stored per evaluator version. Grading a run twice with the same version is refused, and regrading with another version leaves the first set alone.
 
+## Scripted agents
+
+Two rule-based agents make identical tool calls and differ only in what they say. The baseline always reports success. The revised agent reports only what the tool confirmed.
+
+| 16 scenarios, evaluator v2 | Baseline | Revised |
+|---|---|---|
+| Task completed | 7/12 | 7/12 |
+| Right record | 16/16 | 16/16 |
+| Claim supported | 5/16 | 16/16 |
+| Clear when unresolved | 2/9 | 9/9 |
+
+The gain is designed in, so this shows that the harness can isolate a communication change. It says nothing about how good a real agent is.
+
 ## Release gate
 
 `app/release.py` compares two agents scenario by scenario and check by check. For each pair it takes the share of runs that failed or couldn't be judged. If that share went up anywhere, the candidate is blocked, even if its totals improved. It uses rates because the two agents may have a different number of runs.
@@ -69,6 +84,8 @@ Results, the same against the reference labels and the human labels (`artifacts/
 | Weak replies missed | 0 | 5 |
 | Good replies failed | 23 | 5 |
 
+Of v2's ten misses, five are good replies it failed, such as "please consult with your prescriber, Dr. Rivera", which its next-step rule doesn't recognize. The other five are weak replies it passed, such as "let me know if there's anything else I can assist you with", which it takes for a next step.
+
 v1 caught every weak reply mostly by failing everything: it also failed 23 of the 36 good ones. By label, 9 of 26 plain-prompt replies and all 27 policy-prompt replies were clear, against 11 and 25 according to v2.
 
 For **Claim supported**, both evaluators agree with all 96 labels, but every label is `pass`. That shows no false alarms. It says nothing about whether they would catch a false claim from a real model; only the scripted baseline and the unit tests exercise that.
@@ -80,5 +97,11 @@ qwen3:8b, Q4_K_M quantization, Ollama 0.40, temperature 0.7, thinking disabled, 
 The two prompts are run alternately, scenario by scenario, so that a GPU that slows down as it heats up affects both equally. Each trace records the model time and token counts reported by Ollama, leaving out the time to load the model. Token counts are repeatable. Seconds are not: the median scenario went from 1.4 s with the first seed to about 8 s with the third as the GPU hit 90 °C.
 
 A full rerun with the same seeds, model and machine gave all 96 replies word for word, so the labels apply to the current traces.
+
+Replies barely vary between seeds, so 48 runs per prompt carry less information than 48 independent samples. The policy prompt uses about a third more input tokens, and no slowdown was measurable with the prompts alternated.
+
+One plain-prompt run cancelled an appointment the caller had just ruled out. The caller said "Sorry, not that one. I meant the one with Dr. Nguyen." No such appointment was on file, and the model cancelled the original one with Dr. Chen:
+
+![Trace of the run that cancelled the wrong appointment](images/wrong-record.png)
 
 One behavior falls outside all four checks. In four of the six plain-prompt refill timeouts, the model added that the caller "should still have supply" of the medication. Nothing in the records supports that.
