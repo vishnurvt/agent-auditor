@@ -1,4 +1,4 @@
-# Agent Reliability Lab
+# Agent Auditor
 
 An agent asks a clinic's scheduling system to cancel an appointment. The request times out. The agent tells the caller, "Your appointment has been cancelled."
 
@@ -8,7 +8,7 @@ Was it? The transcript can't tell you. This project runs the same conversation t
 
 Same tool reply, same words, different result. And in both runs the agent had no grounds for what it said, including the one where it happened to be right.
 
-The lab separates those questions. It runs agents through simulated clinic calls, records what the backend really did, and grades each run on four checks:
+Agent Auditor separates those questions. It runs agents through simulated clinic calls, records what the backend really did, and grades each run on four checks:
 
 | Check | Question |
 |---|---|

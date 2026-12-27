@@ -35,7 +35,7 @@ TIMEOUT_TWINS = [
     ("refill_timeout_committed", "refill_timeout"),
 ]
 
-app = FastAPI(title="Agent Reliability Lab")
+app = FastAPI(title="Agent Auditor")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 templates.env.globals.update(metrics=METRICS, metric_labels=METRIC_LABELS, verdict_labels=VERDICT_LABELS)

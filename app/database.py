@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "lab.db"
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "auditor.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS labels (
 @contextmanager
 def connect(path: str | Path | None = None):
     """Open the database, commit on success, roll back on error."""
-    conn = sqlite3.connect(path or os.environ.get("LAB_DB_PATH") or DEFAULT_PATH)
+    conn = sqlite3.connect(path or os.environ.get("AUDITOR_DB_PATH") or DEFAULT_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     try:
